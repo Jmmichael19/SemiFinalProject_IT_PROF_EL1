@@ -38,6 +38,7 @@ export default function GradesPage() {
   const [grades, setGrades] = useState([]);
   const [aiReport, setAiReport] = useState("");
   const [loading, setLoading] = useState(false);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = "info") => {
@@ -130,59 +131,67 @@ export default function GradesPage() {
     }
   };
 
-  // ✅ UPDATED AI Summary Generator
+  // ✅ UPDATED AI Summary Generator with Loading
   const generateAiAnalysis = () => {
     if (!selectedSubject) return showToast("Please select a subject first!", "error");
 
     const subjectGrades = grades.filter((g) => g.subject_id === selectedSubject);
     if (subjectGrades.length === 0) return showToast("No grades found!", "error");
 
-    const findName = (id) => {
-      const s = students.find((st) => st.id === id);
-      return s ? `${s.first_name} ${s.last_name}` : "Unknown";
-    };
+    // Show loading state
+    setGeneratingPdf(true);
+    setAiReport("");
 
-    const processed = subjectGrades.map((g) => ({
-      ...g,
-      avg: Number(calculateAverage(g)) || 0,
-      name: findName(g.student_id),
-    }));
+    // Simulate processing time for better UX
+    setTimeout(() => {
+      const findName = (id) => {
+        const s = students.find((st) => st.id === id);
+        return s ? `${s.first_name} ${s.last_name}` : "Unknown";
+      };
 
-    const passed = processed.filter((s) => s.avg > 0 && s.avg <= 3.0);
-    const failed = processed.filter((s) => s.avg > 3.0);
+      const processed = subjectGrades.map((g) => ({
+        ...g,
+        avg: Number(calculateAverage(g)) || 0,
+        name: findName(g.student_id),
+      }));
 
-    let report = `AI Summary for ${subject?.subject_name || "this subject"}:\n\n`;
+      const passed = processed.filter((s) => s.avg > 0 && s.avg <= 3.0);
+      const failed = processed.filter((s) => s.avg > 3.0);
 
-    if (passed.length > 0) {
-      const names = passed.map((s) => s.name).join(", ");
-      report += `🎉 Congratulations to the following students for successfully passing the subject: ${names}. `;
-      report += `Your hard work and dedication truly paid off. Keep striving for excellence and continue to aim higher in your academic journey!\n\n`;
-    } else {
-      report += `No students have passed this subject yet. Keep pushing forward, and success will surely come with perseverance.\n\n`;
-    }
+      let report = `AI Summary for ${subject?.subject_name || "this subject"}:\n\n`;
 
-    if (failed.length > 0) {
-      const names = failed.map((s) => s.name).join(", ");
-      report += `⚠️ The following students did not pass the subject: ${names}. `;
-      report += `Remember, failure is not the end — it’s a chance to learn, grow, and improve. Keep your head high, and don’t give up. Success is built on persistence and effort.\n\n`;
-      report += `"Every failure is a step closer to success — keep moving forward." 💪\n`;
-    } else {
-      report += `👏 No failed students in this subject. Great job to everyone for maintaining strong performance!\n`;
-    }
+      if (passed.length > 0) {
+        const names = passed.map((s) => s.name).join(", ");
+        report += `Congratulations to the following students for successfully passing the subject: ${names}. `;
+        report += `Your hard work and dedication truly paid off. Keep striving for excellence and continue to aim higher in your academic journey!\n\n`;
+      } else {
+        report += `No students have passed this subject yet. Keep pushing forward, and success will surely come with perseverance.\n\n`;
+      }
 
-    // Detailed breakdown (for PDF)
-    report += `\nDetailed Breakdown:\n`;
-    report += `Passed Students (${passed.length}):\n`;
-    report += passed.length
-      ? passed.map((s) => `• ${s.name} (${s.avg})`).join("\n")
-      : "• None";
-    report += `\n\nFailed Students (${failed.length}):\n`;
-    report += failed.length
-      ? failed.map((s) => `• ${s.name} (${s.avg})`).join("\n")
-      : "• None";
+      if (failed.length > 0) {
+        const names = failed.map((s) => s.name).join(", ");
+        report += `The following students did not pass the subject: ${names}. `;
+        report += `Remember, failure is not the end — it's a chance to learn, grow, and improve. Keep your head high, and don't give up. Success is built on persistence and effort.\n\n`;
+        report += `"Every failure is a step closer to success — keep moving forward."\n`;
+      } else {
+        report += `No failed students in this subject. Great job to everyone for maintaining strong performance!\n`;
+      }
 
-    setAiReport(report);
-    showToast("AI Summary generated successfully!", "success");
+      // Detailed breakdown (for PDF)
+      report += `\nDetailed Breakdown:\n`;
+      report += `Passed Students (${passed.length}):\n`;
+      report += passed.length
+        ? passed.map((s) => `• ${s.name} (${s.avg})`).join("\n")
+        : "• None";
+      report += `\n\nFailed Students (${failed.length}):\n`;
+      report += failed.length
+        ? failed.map((s) => `• ${s.name} (${s.avg})`).join("\n")
+        : "• None";
+
+      setAiReport(report);
+      setGeneratingPdf(false);
+      showToast("AI Summary generated successfully!", "success");
+    }, 1500); // 1.5 second delay for loading effect
   };
 
   const subject = subjects.find((s) => s.id === selectedSubject);
@@ -206,7 +215,7 @@ export default function GradesPage() {
   const failedStudents = pdfGrades.filter((s) => s.average && Number(s.average) > 3);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-700 flex flex-col items-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 flex flex-col items-center justify-center p-6 relative overflow-hidden">
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       {/* Animated background */}
@@ -311,19 +320,35 @@ export default function GradesPage() {
               <button
                 onClick={handleSaveGrades}
                 disabled={loading}
-                className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-bold px-8 py-3 rounded-full shadow-2xl transition-all hover:scale-110 hover:rotate-3"
+                className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-bold px-8 py-3 rounded-full shadow-2xl transition-all hover:scale-110 hover:rotate-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Save Grades
+                {loading ? "Saving..." : "Save Grades"}
               </button>
               <button
                 onClick={generateAiAnalysis}
-                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold px-8 py-3 rounded-full shadow-2xl transition-all hover:scale-110 hover:rotate-3"
+                disabled={generatingPdf}
+                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold px-8 py-3 rounded-full shadow-2xl transition-all hover:scale-110 hover:rotate-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Generate AI Analysis
+                {generatingPdf ? "Generating..." : "Generate AI Analysis"}
               </button>
             </div>
 
-            {aiReport && (
+            {/* Loading State for PDF Generation */}
+            {generatingPdf && (
+              <div className="mt-10 w-full h-[600px] border-4 border-white/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm bg-white/5 flex flex-col items-center justify-center">
+                <div className="relative">
+                  <div className="w-24 h-24 border-8 border-white/20 border-t-white rounded-full animate-spin"></div>
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-4xl">
+                    📊
+                  </div>
+                </div>
+                <p className="text-white text-xl font-bold mt-6 animate-pulse">Generating AI Analysis Report...</p>
+                <p className="text-white/70 text-sm mt-2">Please wait while we prepare your PDF</p>
+              </div>
+            )}
+
+            {/* PDF Viewer */}
+            {aiReport && !generatingPdf && (
               <div className="mt-10 w-full h-[600px] border-4 border-white/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm">
                 <PDFViewer width="100%" height="100%">
                   <StudentReport

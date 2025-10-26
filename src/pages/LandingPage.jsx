@@ -14,7 +14,7 @@ export default function Landing() {
       </div>
 
       <nav className="w-full max-w-6xl flex justify-between items-center mb-12 bg-white/10 backdrop-blur-xl rounded-full shadow-2xl px-10 py-5 border border-white/20 relative z-10 hover:bg-white/15 transition-all duration-300">
-        <h1 className="text-2xl font-bold text-white drop-shadow-lg">
+        <h1 className="text-2xl font-bold text-green-500 drop-shadow-lg">
         COLLEGE OF COMPUTER STUDIES (CCS)
         </h1>
         <div className="flex gap-8">
@@ -176,3 +176,4 @@ export default function Landing() {
     </div>
   );
 }
+

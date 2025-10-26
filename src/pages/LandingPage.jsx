@@ -19,19 +19,19 @@ export default function Landing() {
         </h1>
         <div className="flex gap-8">
           <a
-            href="#"
+            href="/students"
             className="text-white hover:text-pink-300 font-semibold transition-all duration-300 hover:scale-110 hover:drop-shadow-lg"
           >
           Students
           </a>
           <a
-            href="#"
+            href="/subjects"
             className="text-white hover:text-pink-300 font-semibold transition-all duration-300 hover:scale-110 hover:drop-shadow-lg"
           >
           Subjects
           </a>
           <a
-            href="#"
+            href="/grades"
             className="text-white hover:text-pink-300 font-semibold transition-all duration-300 hover:scale-110 hover:drop-shadow-lg"
           >
           Grades

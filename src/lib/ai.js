@@ -8,6 +8,35 @@ const ai = new GoogleGenAI({
 });
 
 /**
+ * System configuration for Gemini model
+ * This acts like "system instructions" to guide behavior and format.
+ */
+const aiConfig = {
+  model: "gemini-2.5-flash",
+  systemInstruction: `
+You are an academic performance analyzer AI.
+You specialize in evaluating student grades using the Philippine grading scale (1.0–5.0).
+
+- 1.0–1.5: Excellent
+- 1.6–2.0: Very Good
+- 2.1–2.5: Good
+- 2.6–3.0: Passing
+- 3.1–5.0: Failing
+
+Your task is to:
+1. Summarize class performance in one paragraph.
+2. List students who passed (grade <= 3.0).
+3. List students who failed (grade > 3.0).
+Always return a **valid JSON** object with:
+{
+  "analysis": "string",
+  "passedStudents": [],
+  "failedStudents": []
+}
+`,
+};
+
+/**
  * studentsAnalyzer(subjectId)
  * Fetches students and grades for a given subject, sends data to Gemini for analysis,
  * and returns a structured JSON result.
@@ -45,38 +74,23 @@ export async function studentsAnalyzer(subjectId) {
 
     const subjectName = gradesData[0]?.subjects?.subject_name || "Unknown Subject";
 
-    // ✅ Construct the AI prompt
-    const prompt = `
-You are an academic performance analyzer.
-Analyze the following student grade data for subject "${subjectName}" and return a structured JSON response.
-
-Grades use the 1.0 - 5.0 scale (1.0 = Excellent, 3.0 = Passing, 5.0 = Failing).
-
-Provide:
-1. A short paragraph analysis summary (string, key: "analysis").
-2. An array of passed students (key: "passedStudents").
-3. An array of failed students (key: "failedStudents").
-
+    // ✅ User-level message (the "content" of the conversation)
+    const userPrompt = `
+Analyze the following student grade data for "${subjectName}".
 Data:
 ${JSON.stringify(formattedData, null, 2)}
-
-Return JSON format only:
-{
-  "analysis": "text",
-  "passedStudents": [],
-  "failedStudents": []
-}
 `;
 
-    // ✅ Send to Gemini using new API structure
+    // ✅ Send structured request to Gemini
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
+      model: aiConfig.model,
+      systemInstruction: aiConfig.systemInstruction,
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
     });
 
     const text = response.output_text || response.text || "";
 
-    // ✅ Try to parse Gemini response as JSON
+    // ✅ Parse JSON safely
     try {
       return JSON.parse(text);
     } catch {

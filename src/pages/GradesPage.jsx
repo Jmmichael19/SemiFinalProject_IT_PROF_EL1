@@ -329,7 +329,7 @@ export default function GradesPage() {
                 disabled={generatingPdf}
                 className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold px-8 py-3 rounded-full shadow-2xl transition-all hover:scale-110 hover:rotate-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {generatingPdf ? "Generating..." : "Generate AI Analysis"}
+                {generatingPdf ? "Generating..." : "Generate AI Analysis Report"}
               </button>
             </div>
 
@@ -338,9 +338,6 @@ export default function GradesPage() {
               <div className="mt-10 w-full h-[600px] border-4 border-white/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm bg-white/5 flex flex-col items-center justify-center">
                 <div className="relative">
                   <div className="w-24 h-24 border-8 border-white/20 border-t-white rounded-full animate-spin"></div>
-                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-4xl">
-                    📊
-                  </div>
                 </div>
                 <p className="text-white text-xl font-bold mt-6 animate-pulse">Generating AI Analysis Report...</p>
                 <p className="text-white/70 text-sm mt-2">Please wait while we prepare your PDF</p>
